@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparateur sortie AOP Rocamadour</title>
+<style>
+  :root{
+    --bg:#f4f3ee; --card:#ffffff; --line:#e2e0d8; --ink:#2c2c2a;
+    --muted:#6a6963; --accent:#0f6e56; --green:#1d9e75; --greenbg:#e1f5ee;
+    --red:#a32d2d; --redbg:#fcebeb; --amber:#854f0b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px 16px;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
+  .wrap{max-width:720px;margin:0 auto}
+  h1{font-size:22px;font-weight:600;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .grp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  .grp h3{margin:0 0 12px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .row label{font-size:13.5px;color:var(--muted);flex:1}
+  input[type=number]{width:110px;text-align:right;padding:6px 8px;font-size:14px;
+    border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  input:focus{outline:none;border-color:var(--accent)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+  .mc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .mc .lbl{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  .mc .val{font-size:23px;font-weight:600}
+  .mc .sub{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .verdict{border-radius:12px;padding:14px 16px;font-size:14.5px}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:8px;
+    background:#fff;margin-bottom:8px}
+  .note{font-size:12.5px;color:var(--muted);margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Comparateur — sortie AOP Rocamadour</h1>
+  <p class="sub">Laitier : lait AOP vs lait conventionnel. Remplace les valeurs par tes chiffres réels.</p>
+
+  <div class="two">
+    <div class="grp">
+      <h3><span class="dot" style="background:#0f6e56"></span> AOP Rocamadour</h3>
+      <div class="row"><label>Production (L/chèvre/an)</label><input type="number" id="prodA" value="750" step="10"></div>
+      <div class="row"><label>Prix de base moyen brut (€/1000 L)</label><input type="number" id="prixA" value="977" step="1"></div>
+      <div class="row"><label>Coût alimentaire (€/chèvre/an)</label><input type="number" id="alimA" value="320" step="5"></div>
+      <div class="row"><label>Cotisations ODG + contrôles (€/an)</label><input type="number" id="cotisA" value="1500" step="100"></div>
+    </div>
+    <div class="grp">
+      <h3><span class="dot" style="background:#378add"></span> Lait conventionnel</h3>
+      <div class="row"><label>Production (L/chèvre/an)</label><input type="number" id="prodC" value="830" step="10"></div>
+      <div class="row"><label>Prix de base moyen brut (€/1000 L)</label><input type="number" id="prixC" value="851" step="1"></div>
+      <div class="row"><label>Coût alimentaire (€/chèvre/an)</label><input type="number" id="alimC" value="300" step="5"></div>
+      <div class="row"><label>Cotisations spécifiques (€/an)</label><input type="number" id="cotisC" value="0" step="100"></div>
+    </div>
+  </div>
+
+  <div class="grp">
+    <div class="row" style="margin:0"><label style="flex:none;font-size:14px;color:var(--ink)">Nombre de chèvres en lactation</label><input type="number" id="nbc" value="500" step="10"></div>
+  </div>
+
+  <div class="cards">
+    <div class="mc"><div class="lbl">Résultat AOP (marge – cotis.)</div><div class="val" id="rA">—</div></div>
+    <div class="mc"><div class="lbl">Résultat conventionnel</div><div class="val" id="rC">—</div></div>
+    <div class="mc"><div class="lbl">Écart annuel (sortie)</div><div class="val" id="ecart">—</div></div>
+  </div>
+  <div class="cards" style="grid-template-columns:1fr 1fr">
+    <div class="mc"><div class="lbl">Prix conv. plancher</div><div class="val" id="seuil" style="font-size:17px">—</div></div>
+    <div class="mc"><div class="lbl">Production conv. plancher</div><div class="val" id="seuilProd" style="font-size:17px">—</div></div>
+  </div>
+
+  <div class="verdict" id="verdict"></div>
+
+  <p class="note">Calcul = marge sur coût alimentaire (produit lait − alimentation) − cotisations, pour chaque système.
+  Le « prix plancher » est le prix conventionnel en dessous duquel la sortie devient perdante, à production conventionnelle donnée.
+  Non pris en compte : investissements de bascule, volatilité du prix conventionnel, réversibilité de l'agrément AOP.</p>
+</div>
+
+<script>
+const fmt=n=>Math.round(n).toLocaleString('fr-FR');
+const g=id=>parseFloat(document.getElementById(id).value)||0;
+const ids=['prodA','prixA','alimA','cotisA','prodC','prixC','alimC','cotisC','nbc'];
+function calc(){
+  const N=g('nbc');
+  const prodA=g('prodA'),prixA=g('prixA'),alimA=g('alimA'),cotisA=g('cotisA');
+  const prodC=g('prodC'),prixC=g('prixC'),alimC=g('alimC'),cotisC=g('cotisC');
+  const rA=N*prodA*prixA/1000 - N*alimA - cotisA;
+  const rC=N*prodC*prixC/1000 - N*alimC - cotisC;
+  const ecart=rC-rA;
+  const seuil=N*prodC>0 ? (rA + N*alimC + cotisC)*1000/(N*prodC) : 0;
+  // production plancher : N*prodC*prixC/1000 - N*alimC - cotisC = rA  =>  prodC = (rA + cotisC + N*alimC)*1000 / (N*prixC)
+  const prodMin = N*prixC>0 ? (rA + cotisC + N*alimC)*1000/(N*prixC) : 0;
+  document.getElementById('rA').textContent=fmt(rA)+' €';
+  document.getElementById('rC').textContent=fmt(rC)+' €';
+  const e=document.getElementById('ecart');
+  e.textContent=(ecart>=0?'+':'')+fmt(ecart)+' €';
+  e.style.color=ecart>=0?'#1d9e75':'#a32d2d';
+  document.getElementById('seuil').textContent=fmt(seuil)+' € (à '+fmt(prodC)+' L/ch.)';
+  document.getElementById('seuilProd').textContent=fmt(prodMin)+' L/ch. (à '+fmt(prixC)+' €/1000L)';
+  const v=document.getElementById('verdict');
+  if(ecart>=0){
+    v.style.background='#e1f5ee';
+    v.innerHTML='<span class="tag" style="color:#0f6e56">▲ Sortie favorable</span><br>Sortir de l\u2019AOP rapporte <b>'+fmt(ecart)+' €/an</b> de plus. Gagnant tant que le prix conventionnel dépasse <b>'+fmt(seuil)+' €/1000 L</b>.';
+  }else{
+    v.style.background='#fcebeb';
+    v.innerHTML='<span class="tag" style="color:#a32d2d">▼ Sortie défavorable</span><br>Rester en AOP rapporte <b>'+fmt(-ecart)+' €/an</b> de plus. Il faudrait un prix conventionnel d\u2019au moins <b>'+fmt(seuil)+' €/1000 L</b> (à production égale) pour que la sortie soit neutre.';
+  }
+}
+ids.forEach(id=>document.getElementById(id).addEventListener('input',calc));
+calc();
+</script>
+</body>
+</html>
